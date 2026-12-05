@@ -1,9 +1,9 @@
 # This flake allows a user to run any version of the
-# roc nightly compiler as listed in sources.json as
+# Roc compiler as listed in sources.json as
 # available on the host platform for the listed systems.
 # It provides built-in smoke test via checks, an overlay...
 {
-  description = "Official Roc new-compiler nightly binaries";
+  description = "Official Roc release binaries";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -66,7 +66,7 @@
       roc = {
         type = "app";
         program = "${self.packages.${system}.default}/bin/roc";
-        meta.description = "Run the latest recorded Roc nightly";
+        meta.description = "Run the latest recorded stable Roc";
       };
     });
 
@@ -113,8 +113,10 @@
       lib.mapAttrs (
         system: pkgs: let
           roc = self.packages.${system}.nightly;
+          stable = self.packages.${system}.stable;
         in {
           nightly = roc;
+          stable = stable;
           smoke = pkgs.runCommand "roc-nightly-smoke" {nativeBuildInputs = [roc];} ''
             export HOME="$TMPDIR/home"
             mkdir -p "$HOME" "$TMPDIR/test"
@@ -129,6 +131,10 @@
             EOF
 
             test "$(cd "$TMPDIR/test" && roc main.roc)" = "Hello from Roc!"
+            touch "$out"
+          '';
+          stable-smoke = pkgs.runCommand "roc-stable-smoke" {nativeBuildInputs = [stable];} ''
+            test "$(roc version)" = "Roc compiler version ${stable.compilerVersion}"
             touch "$out"
           '';
         }
