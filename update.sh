@@ -16,7 +16,7 @@ fi
 
 # Helper to show usage message on bad CLI use.
 usage() {
-  echo "usage: ./update.sh [nightly|stable|latest|nightly-tag|roc_0_1_0|0.1.0]" >&2
+  echo "usage: ./update.sh [nightly|stable|<nightly-tag>|roc_<major>_<minor>_<patch>|<major>.<minor>.<patch>]" >&2
   exit 2
 }
 
@@ -60,7 +60,7 @@ stable_regex='^[0-9]+\.[0-9]+\.[0-9]+$'
 requested_tag=""
 case "${1:-nightly}" in
   nightly) channel=nightly; repo=nightlies ;;
-  stable|latest) channel=stable; repo=roc ;;
+  stable) channel=stable; repo=roc ;;
   *)
     if [[ "$1" =~ $nightly_regex ]]; then
       channel=nightly; repo=nightlies; requested_tag=$1
@@ -111,11 +111,15 @@ if [[ "$channel" == nightly ]]; then
   asset_suffix="${release_date}-${short_commit}"
   asset_prefix=roc_nightly
   key=$tag
+  commit_ref=$short_commit
 else
   [[ "$tag" =~ $stable_regex ]] || { echo "error: unexpected stable tag: $tag" >&2; exit 1; }
   asset_suffix=$tag
   asset_prefix=roc
   key="roc_${tag//./_}"
+  # roc-lang/roc has branches named like release tags (e.g. 0.1.0-RC2), so
+  # resolve through tags/ explicitly.
+  commit_ref="tags/$tag"
 fi
 
 # Refuse mutable releases since they're non-reproducible.
@@ -154,7 +158,7 @@ while IFS=$'\t' read -r system stem; do
   # SRI: subresource integrity - base64 encoded digest
   # Here we convert the hex github digest to the nix
   # base64 one.
-  sha256=$(nix hash to-sri --type sha256 "$digest")
+  sha256=$(nix hash convert --hash-algo sha256 --to sri "$digest")
   jq -cn \
     --arg system "$system" \
     --arg asset "$asset_name" \
@@ -174,7 +178,6 @@ EOF
 #
 # This provides stronger provenance than storing only a seven-character prefix.
 commit_json="$tmpdir/commit.json"
-commit_ref=${short_commit:-$tag}
 fetch_api "https://api.github.com/repos/roc-lang/roc/commits/$commit_ref" >"$commit_json"
 compiler_commit=$(jq -er '.sha' "$commit_json")
 if [[ "$channel" == nightly ]]; then
@@ -253,22 +256,23 @@ else
   already_recorded=0
 fi
 
-# Advance only the pointer for this channel. `latest` tracks stable, not
-# whichever release (nightly or stable) happened to publish most recently.
+# Add the release if it is new and advance only this channel's pointer. Stable
+# compares versions, so a later patch for an older line (0.1.1 published after
+# 0.2.0) does not move it back. Nightlies compare publish time.
 jq -S \
   --arg key "$key" \
   --arg channel "$channel" \
   --argjson keepRecent "$keep_recent" \
   --slurpfile entry "$entry_json" \
   '
+    def order: if $channel == "stable" then .tag | split(".") | map(tonumber) else .publishedAt end;
     (
       .releases[$key] //= $entry[0]
       | if .[$channel] == null or .releases[.[$channel]] == null
-          or $entry[0].publishedAt > .releases[.[$channel]].publishedAt
+          or ($entry[0] | order) > (.releases[.[$channel]] | order)
         then .[$channel] = $key
         else .
         end
-      | if .stable != null then .latest = .stable else . end
     )
     | if $keepRecent <= 0 then . else
         . as $root
@@ -282,7 +286,7 @@ jq -S \
           ) as $keep
         | .releases |= with_entries(
             . as $e
-            | select($e.key == $root.latest or $e.key == $root.nightly or ($keep | index($e.key)) != null)
+            | select($e.key == $root.stable or $e.key == $root.nightly or ($keep | index($e.key)) != null)
           )
       end
   ' \

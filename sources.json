@@ -1,6 +1,5 @@
 {
   "nightly": "nightly-2026-12-04-d94aa74",
-  "latest": "roc_0_1_0",
   "releases": {
     "nightly-2026-08-06-61bbb59": {
       "compilerCommit": "61bbb59bd8d852c35f3efdb32b44a04fc95d48ab",

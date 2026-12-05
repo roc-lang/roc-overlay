@@ -9,7 +9,7 @@
   inherit (pkgs) lib;
   sources = builtins.fromJSON (builtins.readFile ./sources.json);
 
-  # Grab a particular nightly release from sources
+  # Grab a particular release from sources
   # and build a roc derivation for it.
 
   # individual release e.g.:
@@ -41,7 +41,7 @@
       pname = "roc";
       version = release.tag;
 
-      # Download nightly release tarball
+      # Download release tarball
       # Set sha256 for integrity and reproducibility
       # Nix downloads the archive and rejects it if its SHA-256
       # differs.
@@ -140,23 +140,24 @@
 
   # 1. Removes releases unavailable for system via filterAttrs
   # 2. Converts every remaining release into a Roc package via mkRoc
-  # 3. Preserves release tags as package names
+  # 3. Uses the sources.json keys as package names: nightly tags
+  #    unchanged, stable tag 0.1.0 as roc_0_1_0
   #
   # Result ex:
   #  {
   #   "nightly-2026-July-14-c9147c2" = <derivation>;
   #   "nightly-2026-July-15-c2d30e8" = <derivation>;
+  #   roc_0_1_0 = <derivation>;
   # }
   releasePackages = lib.mapAttrs (_: mkRoc) (
     lib.filterAttrs (_: release: builtins.hasAttr system release.systems) sources.releases
   );
 
-  nightly = releasePackages.${sources.nightly or sources.latest};
-  stable = releasePackages.${sources.stable or sources.latest};
+  nightly = releasePackages.${sources.nightly};
+  stable = releasePackages.${sources.stable};
 in
   releasePackages
   // {
     inherit nightly stable;
-    latest = releasePackages.${sources.latest};
     default = stable;
   }

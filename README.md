@@ -13,7 +13,7 @@ This repo was originally created by @thebrandonlucas, thanks Brandon :heart:
 ### Quickstart from shell
 
 ```sh
-# To get the latest stable release (default, latest, and stable):
+# To get the newest stable release (same as #stable):
 
 # Create a shell with the compiler.
 nix shell github:roc-lang/roc-overlay
@@ -23,7 +23,6 @@ roc version
 nix run github:roc-lang/roc-overlay -- version
 
 # Select the stable or nightly channel, or a pinned release:
-nix shell 'github:roc-lang/roc-overlay#latest'
 nix shell 'github:roc-lang/roc-overlay#stable'
 nix shell 'github:roc-lang/roc-overlay#nightly'
 nix shell 'github:roc-lang/roc-overlay#roc_0_1_0'
@@ -56,7 +55,7 @@ Release tags up to `nightly-2026-August-05-24f0b47` spell the month out in Engli
 }
 ```
 
-Select a historical package with `roc-overlay.packages.${system}."<release-tag>"`.
+Select a specific release with `roc-overlay.packages.${system}.roc_0_1_0` (stable tag `0.1.0`) or `roc-overlay.packages.${system}."<nightly-tag>"`.
 
 ### As an overlay
 
@@ -101,7 +100,9 @@ nix flake update roc-overlay
 
 Intel macOS packages use the last compatible Nixpkgs Darwin release branch (Nixpkgs 26.05) because current unstable Nixpkgs has dropped that system.
 
-`default`, `latest`, and `stable` point to the newest recorded stable release; `nightly` points to the newest recorded nightly. Stable tag `0.1.0` is exposed as the Nix attribute `roc_0_1_0`; nightly tags are exposed unchanged. All recorded releases remain selectable.
+`default` and `stable` point to the highest recorded stable version; `nightly` points to the newest recorded nightly. Stable tag `0.1.0` is exposed as the Nix attribute `roc_0_1_0`; nightly tags are exposed unchanged. All recorded releases remain selectable.
+
+Until Roc 0.1.0, `default` tracked nightlies. To keep following them, switch to `nightly`.
 
 
 On Linux, `roc` is wrapped with Nix's C toolchain and core utilities so it can locate libc in Nix-managed environments, especially NixOS. Ordinary platform apps and `roc version` alone do not expose that requirement. On macOS, the package installs Roc's bundled minimal Darwin sysroot next to the executable.
@@ -110,14 +111,14 @@ On Linux, `roc` is wrapped with Nix's C toolchain and core utilities so it can l
 ## Updating `sources.json`
 
 ```sh
-./update.sh                     # newest nightly (historical default)
-./update.sh stable              # newest stable (same as latest)
+./update.sh                     # newest nightly (same as: nightly)
+./update.sh stable              # newest stable
 ./update.sh roc_0_1_0           # specific stable release (or: 0.1.0)
 ./update.sh nightly-2026-08-07-8d23662
 ./update.sh nightly-2026-July-14-c9147c2
 ```
 
-The optional argument selects a channel or specific release; without one the script updates the nightly channel. Automation updates both channels. It validates the immutable release, all four expected assets, tag/commit consistency, URLs, and API-provided SHA-256 digests.
+The optional argument selects a channel or specific release; without one the script updates the nightly channel. Automation updates both channels independently, so a failure in one does not hold back the other. It validates the immutable release, all four expected assets, tag/commit consistency, URLs, and API-provided SHA-256 digests.
 
 Maintainer checks:
 
