@@ -1,6 +1,6 @@
 # Function which returns an attribute set
 # of build recipe derivations for
-# roc nightly compilers using sources.json.
+# Roc release binaries using sources.json.
 {
   pkgs,
   system,
@@ -125,10 +125,12 @@
         inherit source;
       };
 
-      meta = {
-        description = "Official Roc Zig new-compiler nightly binary";
-        homepage = "https://github.com/roc-lang/nightlies";
-        changelog = "https://github.com/roc-lang/nightlies/releases/tag/${release.tag}";
+      meta = let
+        repository = release.repository or "roc-lang/nightlies";
+      in {
+        description = "Official Roc compiler binary";
+        homepage = "https://github.com/${repository}";
+        changelog = "https://github.com/${repository}/releases/tag/${release.tag}";
         license = lib.licenses.upl;
         mainProgram = "roc";
         platforms = [system];
@@ -149,13 +151,12 @@
     lib.filterAttrs (_: release: builtins.hasAttr system release.systems) sources.releases
   );
 
-  nightly = releasePackages.${sources.latest};
+  nightly = releasePackages.${sources.nightly or sources.latest};
+  stable = releasePackages.${sources.stable or sources.latest};
 in
   releasePackages
   // {
-    inherit nightly;
-    # default and nightly are the same currently because the new
-    # Zig-based roc compiler has no stable releases yet.
-    # When it does, we can make the default stable.
-    default = nightly;
+    inherit nightly stable;
+    latest = releasePackages.${sources.latest};
+    default = stable;
   }

@@ -1,5 +1,6 @@
 {
-  "latest": "nightly-2026-12-04-d94aa74",
+  "nightly": "nightly-2026-12-04-d94aa74",
+  "latest": "roc_0_1_0",
   "releases": {
     "nightly-2026-08-06-61bbb59": {
       "compilerCommit": "61bbb59bd8d852c35f3efdb32b44a04fc95d48ab",
@@ -3304,6 +3305,36 @@
         }
       },
       "tag": "nightly-2026-July-31-f5556d8"
+    },
+    "roc_0_1_0": {
+      "compilerCommit": "ee835686f9eae076bee7422c26e7cf8deb20aa0e",
+      "compilerVersion": "0.1.0",
+      "publishedAt": "2026-11-30T02:25:48Z",
+      "repository": "roc-lang/roc",
+      "systems": {
+        "aarch64-darwin": {
+          "asset": "roc-macos_apple_silicon-0.1.0.tar.gz",
+          "sha256": "sha256-YUPtfrK1vrrvpsS0j5fe3g6XZE1P3gdrYlgHbL7PxQQ=",
+          "url": "https://github.com/roc-lang/roc/releases/download/0.1.0/roc-macos_apple_silicon-0.1.0.tar.gz"
+        },
+        "aarch64-linux": {
+          "asset": "roc-linux_arm64-0.1.0.tar.gz",
+          "sha256": "sha256-Y1w4oBKP3HfP5PIl7NLiE+JPBP5l48y6/qXKIOBB0B8=",
+          "url": "https://github.com/roc-lang/roc/releases/download/0.1.0/roc-linux_arm64-0.1.0.tar.gz"
+        },
+        "x86_64-darwin": {
+          "asset": "roc-macos_x86_64-0.1.0.tar.gz",
+          "sha256": "sha256-EqwkoO6hRxNNdLBgdGOI5/GYHbmWwvvrR8IfL6/ZykU=",
+          "url": "https://github.com/roc-lang/roc/releases/download/0.1.0/roc-macos_x86_64-0.1.0.tar.gz"
+        },
+        "x86_64-linux": {
+          "asset": "roc-linux_x86_64-0.1.0.tar.gz",
+          "sha256": "sha256-QPPkP3YtvxhZcgFzmm9kW63NBe2/nqNTgFxUU6kzbP0=",
+          "url": "https://github.com/roc-lang/roc/releases/download/0.1.0/roc-linux_x86_64-0.1.0.tar.gz"
+        }
+      },
+      "tag": "0.1.0"
     }
-  }
+  },
+  "stable": "roc_0_1_0"
 }
