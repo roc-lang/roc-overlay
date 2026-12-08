@@ -1,9 +1,9 @@
 # This flake allows a user to run any version of the
-# roc nightly compiler as listed in sources.json as
+# Roc compiler as listed in sources.json as
 # available on the host platform for the listed systems.
 # It provides built-in smoke test via checks, an overlay...
 {
-  description = "Official Roc new-compiler nightly binaries";
+  description = "Official Roc release binaries";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -53,7 +53,9 @@
     # {
     #     x86_64-linux = {
     #     default = <Roc derivation>;
+    #     stable = <Roc derivation>;
     #     nightly = <Roc derivation>;
+    #     roc_0_1_0 = <Roc derivation>;
     #     "nightly-2026-..." = <Roc derivation>;
     #   };
     #
@@ -66,7 +68,7 @@
       roc = {
         type = "app";
         program = "${self.packages.${system}.default}/bin/roc";
-        meta.description = "Run the latest recorded Roc nightly";
+        meta.description = "Run the latest recorded stable Roc";
       };
     });
 
@@ -76,7 +78,9 @@
       # Roc package set for the selected platform, e.g.
       # {
       #         default = <derivation>;
+      #         stable = <derivation>;
       #         nightly = <derivation>;
+      #         roc_0_1_0 = <derivation>;
       #         "nightly-2026-..." = <derivation>;
       # }
       rocpkgs = self.packages.${prev.stdenv.hostPlatform.system};
@@ -104,7 +108,8 @@
       })
       pkgsFor;
 
-    # - Ensures nightly package builds
+    # For both the stable and nightly packages:
+    # - Ensures the package builds
     # - Checks that roc version exactly matches recorded
     #   metadata from sources.json
     # - Compiles and runs a hello program
@@ -112,25 +117,28 @@
     checks =
       lib.mapAttrs (
         system: pkgs: let
-          roc = self.packages.${system}.nightly;
+          inherit (self.packages.${system}) nightly stable;
+          mkSmoke = channel: roc:
+            pkgs.runCommand "roc-${channel}-smoke" {nativeBuildInputs = [roc];} ''
+              export HOME="$TMPDIR/home"
+              mkdir -p "$HOME" "$TMPDIR/test"
+
+              test "$(roc version)" = "Roc compiler version ${roc.compilerVersion}"
+
+              cat >"$TMPDIR/test/main.roc" <<'EOF'
+              main! = |_args| {
+                  echo!("Hello from Roc!")
+                  Ok({})
+              }
+              EOF
+
+              test "$(cd "$TMPDIR/test" && roc main.roc)" = "Hello from Roc!"
+              touch "$out"
+            '';
         in {
-          nightly = roc;
-          smoke = pkgs.runCommand "roc-nightly-smoke" {nativeBuildInputs = [roc];} ''
-            export HOME="$TMPDIR/home"
-            mkdir -p "$HOME" "$TMPDIR/test"
-
-            test "$(roc version)" = "Roc compiler version ${roc.compilerVersion}"
-
-            cat >"$TMPDIR/test/main.roc" <<'EOF'
-            main! = |_args| {
-                echo!("Hello from Roc!")
-                Ok({})
-            }
-            EOF
-
-            test "$(cd "$TMPDIR/test" && roc main.roc)" = "Hello from Roc!"
-            touch "$out"
-          '';
+          inherit nightly stable;
+          nightly-smoke = mkSmoke "nightly" nightly;
+          stable-smoke = mkSmoke "stable" stable;
         }
       )
       pkgsFor;

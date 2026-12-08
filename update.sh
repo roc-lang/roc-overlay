@@ -16,7 +16,7 @@ fi
 
 # Helper to show usage message on bad CLI use.
 usage() {
-  echo "usage: ./update.sh [release-tag]" >&2
+  echo "usage: ./update.sh [nightly|stable|<nightly-tag>|roc_<major>_<minor>_<patch>|<major>.<minor>.<patch>]" >&2
   exit 2
 }
 
@@ -47,31 +47,39 @@ fetch_api() {
     "${api_headers[@]}" "$1"
 }
 
-# - if they passed in a cmd arg of the nightly tag (i.e.
-#   in the case where they wanted a specific source added
-#   that may have been skipped over or missed by cron or one
-#   in the past before this existed), then use that release url
-# - else just get the latest nightly release
-#
+# No argument keeps the historical behavior: update the newest nightly.
+# Stable releases live in roc-lang/roc, not roc-lang/nightlies. The package
+# attribute roc_0_1_0 corresponds to upstream release tag 0.1.0.
 # Two tag formats exist upstream. Releases up to
 # nightly-2026-August-05-24f0b47 spell the month out in English
 # ("nightly-2026-July-14-c9147c2"); from nightly-2026-08-06-61bbb59 onwards the
 # month is a two-digit number ("nightly-2026-08-07-8d23662"). Both are accepted
 # so that older tags can still be backfilled by hand.
-tag_regex='^nightly-([0-9]{4})-([A-Za-z]+|[0-9]{2})-([0-9]{2})-([0-9a-f]{7,40})$'
-
-if [[ $# -eq 1 ]]; then
-  requested_tag=$1
-  # Validate before the tag ever reaches a URL; curl collapses `..` path
-  # segments, so an unchecked argument could redirect the query elsewhere.
-  [[ "$requested_tag" =~ $tag_regex ]] || {
-    echo "error: invalid release tag: $requested_tag" >&2
-    exit 1
-  }
-  release_url="https://api.github.com/repos/roc-lang/nightlies/releases/tags/$requested_tag"
+nightly_regex='^nightly-([0-9]{4})-([A-Za-z]+|[0-9]{2})-([0-9]{2})-([0-9a-f]{7,40})$'
+stable_regex='^[0-9]+\.[0-9]+\.[0-9]+$'
+requested_tag=""
+case "${1:-nightly}" in
+  nightly) channel=nightly; repo=nightlies ;;
+  stable) channel=stable; repo=roc ;;
+  *)
+    if [[ "$1" =~ $nightly_regex ]]; then
+      channel=nightly; repo=nightlies; requested_tag=$1
+    elif [[ "$1" =~ ^roc_([0-9]+)_([0-9]+)_([0-9]+)$ ]]; then
+      channel=stable; repo=roc
+      requested_tag="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
+    elif [[ "$1" =~ $stable_regex ]]; then
+      channel=stable; repo=roc; requested_tag=$1
+    else
+      echo "error: invalid release tag: $1" >&2
+      exit 1
+    fi ;;
+esac
+# Validate before constructing URLs (curl normalizes path segments).
+api_base="https://api.github.com/repos/roc-lang/$repo/releases"
+if [[ -n "$requested_tag" ]]; then
+  release_url="$api_base/tags/$requested_tag"
 else
-  requested_tag=""
-  release_url="https://api.github.com/repos/roc-lang/nightlies/releases/latest"
+  release_url="$api_base/latest"
 fi
 
 # call the fetch api with the release url and put the result in
@@ -88,24 +96,30 @@ tag=$(jq -er '.tag_name' "$release_json")
   exit 1
 }
 
-# Match the tag against expected regex or fail.
-if [[ ! "$tag" =~ $tag_regex ]]; then
-  echo "error: unexpected release tag: $tag" >&2
-  exit 1
-fi
-
-year=${BASH_REMATCH[1]}
-month=${BASH_REMATCH[2]}
-day=${BASH_REMATCH[3]}
-short_commit=${BASH_REMATCH[4]}
-# Asset names always use the numeric date, so a spelled-out month has to be
-# converted. LC_ALL=C so the English month name from the tag parses regardless
-# of the locale configured on the machine running this script. Both branches go
-# through `date`, which rejects an impossible date such as 2026-13-40.
-if [[ "$month" =~ ^[0-9]{2}$ ]]; then
-  release_date=$(LC_ALL=C date --date="$year-$month-$day" +%Y-%m-%d)
+if [[ "$channel" == nightly ]]; then
+  [[ "$tag" =~ $nightly_regex ]] || { echo "error: unexpected nightly tag: $tag" >&2; exit 1; }
+  year=${BASH_REMATCH[1]}
+  month=${BASH_REMATCH[2]}
+  day=${BASH_REMATCH[3]}
+  short_commit=${BASH_REMATCH[4]}
+  # Archive names always use numeric dates, even for older spelled-out tags.
+  if [[ "$month" =~ ^[0-9]{2}$ ]]; then
+    release_date=$(LC_ALL=C date --date="$year-$month-$day" +%Y-%m-%d)
+  else
+    release_date=$(LC_ALL=C date --date="$month $day $year" +%Y-%m-%d)
+  fi
+  asset_suffix="${release_date}-${short_commit}"
+  asset_prefix=roc_nightly
+  key=$tag
+  commit_ref=$short_commit
 else
-  release_date=$(LC_ALL=C date --date="$month $day $year" +%Y-%m-%d)
+  [[ "$tag" =~ $stable_regex ]] || { echo "error: unexpected stable tag: $tag" >&2; exit 1; }
+  asset_suffix=$tag
+  asset_prefix=roc
+  key="roc_${tag//./_}"
+  # roc-lang/roc has branches named like release tags (e.g. 0.1.0-RC2), so
+  # resolve through tags/ explicitly.
+  commit_ref="tags/$tag"
 fi
 
 # Refuse mutable releases since they're non-reproducible.
@@ -115,13 +129,13 @@ fi
 }
 
 published_at=$(jq -er '.published_at' "$release_json")
-url_prefix="https://github.com/roc-lang/nightlies/releases/download/$tag/"
+url_prefix="https://github.com/roc-lang/$repo/releases/download/$tag/"
 assets_jsonl="$tmpdir/assets.jsonl"
 : >"$assets_jsonl"
 
 # Find one asset with the constructed filename.
 while IFS=$'\t' read -r system stem; do
-  asset_name="${stem}-${release_date}-${short_commit}.tar.gz"
+  asset_name="${asset_prefix}-${stem}-${asset_suffix}.tar.gz"
   asset=$(jq -ec --arg name "$asset_name" '
     [.assets[] | select(.name == $name)]
     | if length == 1 then .[0] else error("expected exactly one asset named " + $name) end
@@ -153,27 +167,25 @@ while IFS=$'\t' read -r system stem; do
     '{system: $system, value: {asset: $asset, url: $url, sha256: $sha256}}' \
     >>"$assets_jsonl"
 done <<EOF
-x86_64-linux	roc_nightly-linux_x86_64
-aarch64-linux	roc_nightly-linux_arm64
-x86_64-darwin	roc_nightly-macos_x86_64
-aarch64-darwin	roc_nightly-macos_apple_silicon
+x86_64-linux	linux_x86_64
+aarch64-linux	linux_arm64
+x86_64-darwin	macos_x86_64
+aarch64-darwin	macos_apple_silicon
 EOF
 
-# Query roc repo to:
-# 1. Confirm that the commit exists.
-# 2. Resolve it to the full commit SHA.
-# 3. Confirm that the full SHA starts with the tag’s prefix.
-# 4. Store an unambiguous compiler commit in sources.json.
-# 5. Derive the expected compiler version.
+# Resolve the nightly commit prefix or stable tag in roc-lang/roc to a
+# full commit SHA, then record the version reported by the binary.
 #
 # This provides stronger provenance than storing only a seven-character prefix.
 commit_json="$tmpdir/commit.json"
-fetch_api "https://api.github.com/repos/roc-lang/roc/commits/$short_commit" >"$commit_json"
+fetch_api "https://api.github.com/repos/roc-lang/roc/commits/$commit_ref" >"$commit_json"
 compiler_commit=$(jq -er '.sha' "$commit_json")
-[[ "$compiler_commit" == "$short_commit"* ]] || {
-  echo "error: tag commit '$short_commit' resolved to '$compiler_commit'" >&2
-  exit 1
-}
+if [[ "$channel" == nightly ]]; then
+  [[ "$compiler_commit" == "$short_commit"* ]] || {
+    echo "error: tag commit '$short_commit' resolved to '$compiler_commit'" >&2
+    exit 1
+  }
+fi
 # What `roc version` prints changed upstream. roc-lang/nightlies commit afe85e78
 # ("use new version string", 2026-07-31T18:15:11Z) started passing
 # `-Dcompiler-version=<tag>` to `zig build build-release`, so from then on the
@@ -189,7 +201,7 @@ compiler_commit=$(jq -er '.sha' "$commit_json")
 # release actually reports. Both timestamps are ISO-8601 UTC, so a string
 # comparison orders them correctly.
 version_scheme_cutoff="2026-07-31T18:15:11Z"
-if [[ "$published_at" > "$version_scheme_cutoff" ]]; then
+if [[ "$channel" == stable || "$published_at" > "$version_scheme_cutoff" ]]; then
   compiler_version="$tag"
 else
   compiler_version="release-fast-${compiler_commit:0:8}"
@@ -201,12 +213,14 @@ jq -s 'map({(.system): .value}) | add' "$assets_jsonl" >"$systems_json"
 entry_json="$tmpdir/entry.json"
 jq -n \
   --arg tag "$tag" \
+  --arg repository "roc-lang/$repo" \
   --arg compilerCommit "$compiler_commit" \
   --arg compilerVersion "$compiler_version" \
   --arg publishedAt "$published_at" \
   --slurpfile systems "$systems_json" \
   '{
     tag: $tag,
+    repository: $repository,
     compilerCommit: $compilerCommit,
     compilerVersion: $compilerVersion,
     publishedAt: $publishedAt,
@@ -229,30 +243,34 @@ jq -n \
 #
 # Pruning is therefore opt-in. Set ROC_OVERLAY_KEEP_RECENT=<n> to keep only the
 # newest n releases, plus the newest release of every calendar month, plus
-# whatever .latest points at. Note that dropping an entry does not break a
+# the current stable and nightly pointers. Note that dropping an entry does not break a
 # consumer who pinned it: their flake.lock pins a commit of *this* overlay, and
 # that commit still records the release. Only
 # `nix shell 'github:roc-lang/roc-overlay#<pruned-tag>'` against the default
 # branch stops resolving.
 keep_recent=${ROC_OVERLAY_KEEP_RECENT:-0}
 
-if jq -e --arg tag "$tag" '.releases | has($tag)' sources.json >/dev/null; then
+if jq -e --arg key "$key" '.releases | has($key)' sources.json >/dev/null; then
   already_recorded=1
 else
   already_recorded=0
 fi
 
-# Add the release if it is new and move .latest forward if this release is newer
-# than the current one. Prune only when retention is switched on.
+# Add the release if it is new and advance only this channel's pointer. Stable
+# compares versions, so a later patch for an older line (0.1.1 published after
+# 0.2.0) does not move it back. Nightlies compare publish time.
 jq -S \
-  --arg tag "$tag" \
+  --arg key "$key" \
+  --arg channel "$channel" \
   --argjson keepRecent "$keep_recent" \
   --slurpfile entry "$entry_json" \
   '
+    def order: if $channel == "stable" then .tag | split(".") | map(tonumber) else .publishedAt end;
     (
-      .releases[$tag] //= $entry[0]
-      | if $entry[0].publishedAt > .releases[.latest].publishedAt
-        then .latest = $tag
+      .releases[$key] //= $entry[0]
+      | if .[$channel] == null or .releases[.[$channel]] == null
+          or ($entry[0] | order) > (.releases[.[$channel]] | order)
+        then .[$channel] = $key
         else .
         end
     )
@@ -268,7 +286,7 @@ jq -S \
           ) as $keep
         | .releases |= with_entries(
             . as $e
-            | select($e.key == $root.latest or ($keep | index($e.key)) != null)
+            | select($e.key == $root.stable or $e.key == $root.nightly or ($keep | index($e.key)) != null)
           )
       end
   ' \
@@ -276,7 +294,7 @@ jq -S \
 
 # Nothing to do when the release was already recorded and nothing was pruned.
 if cmp -s "$tmpdir/sources.json" sources.json; then
-  echo "$tag is already recorded; no changes."
+  echo "$key is already recorded; no changes."
   exit 0
 fi
 
@@ -290,8 +308,8 @@ nix fmt
 nix flake check
 
 if [[ "$already_recorded" -eq 1 ]]; then
-  echo "$tag was already recorded; applied retention policy only."
+  echo "$key was already recorded; updated pointers/retention only."
 else
-  echo "Recorded $tag."
+  echo "Recorded $key."
 fi
 [[ -z "$pruned" ]] || echo "Pruned by ROC_OVERLAY_KEEP_RECENT=$keep_recent: $pruned"

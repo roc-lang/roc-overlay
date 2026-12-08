@@ -1,12 +1,13 @@
-# Records new Roc nightly releases in sources.json and opens a pull request.
+# Records new Roc nightly and stable releases in sources.json and opens a pull request.
 #
-# Split into two jobs on purpose:
-#   - `validate` executes untrusted-ish code (update.sh downloads and RUNS a Roc
-#     nightly binary as part of `nix flake check`) and never holds write
+# Split into jobs on purpose:
+#   - `validate` executes untrusted-ish code (update.sh downloads and RUNS Roc
+#     binaries as part of `nix flake check`) and never holds write
 #     credentials.
 #   - `publish` holds the write token but runs no Nix and no downloaded binary.
-# Keep that separation when editing this file.
-name: Update nightly metadata
+#   - `report` fails the run if a channel could not be updated.
+# Keep the validate/publish separation when editing this file.
+name: Update release metadata
 
 on:
   schedule:
@@ -18,7 +19,7 @@ permissions:
 
 # Never cancel a run midway: `publish` pushes a branch and opens a PR.
 concurrency:
-  group: update-nightly-metadata
+  group: update-release-metadata
   cancel-in-progress: false
 
 env:
@@ -30,6 +31,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       changed: ${{ steps.update.outputs.changed }}
+      failed: ${{ steps.update.outputs.failed }}
       base: ${{ steps.base.outputs.branch }}
     steps:
       # If an update PR is still open, build on top of it so that unmerged
@@ -75,12 +77,26 @@ jobs:
       # run here means the recorded release already built and passed the smoke
       # test. That matters because PRs opened with GITHUB_TOKEN do not trigger
       # workflow runs (see the `publish` job).
+      #
+      # Channels are updated independently so a broken stable release does not
+      # hold back nightlies (or vice versa). A failed update.sh may leave
+      # sources.json half-written, so it is restored before moving on; the
+      # `report` job then fails the run.
       - name: Update and validate metadata
         id: update
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          ./update.sh
+          failed=""
+          for channel in nightly stable; do
+            cp sources.json "$RUNNER_TEMP/sources.json.bak"
+            if ! ./update.sh "$channel"; then
+              echo "::error::update.sh $channel failed"
+              cp "$RUNNER_TEMP/sources.json.bak" sources.json
+              failed="$failed $channel"
+            fi
+          done
+          echo "failed=${failed# }" >>"$GITHUB_OUTPUT"
           if git diff --quiet -- sources.json; then
             echo "changed=false" >>"$GITHUB_OUTPUT"
           else
@@ -132,7 +148,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$AUTOMATION_BRANCH"
           git add sources.json
-          git commit -m "chore: update Roc nightly metadata"
+          git commit -m "chore: update Roc release metadata"
           # --force-with-lease needs a remote-tracking ref to compare against.
           # When the base is master (no open automation PR) the checkout above
           # fetched only master, so that ref is missing while the branch itself
@@ -165,9 +181,24 @@ jobs:
           gh pr create \
             --base "$target" \
             --head "$AUTOMATION_BRANCH" \
-            --title "chore: update Roc nightly metadata" \
+            --title "chore: update Roc release metadata" \
             --body "Automated update of \`sources.json\`.
 
           \`update.sh\` validated the release before this PR was opened: immutable release, all four platform assets, tag/commit consistency, SHA-256 digests, \`nix fmt --check\`, and \`nix flake check\` (which builds Roc and runs the smoke test).
 
           Note: CI does not re-run on this PR because it was opened with \`GITHUB_TOKEN\`."
+
+  # Fails the run when a channel could not be updated. Runs alongside `publish`,
+  # so the other channel's update is still recorded.
+  report:
+    needs: validate
+    if: needs.validate.outputs.failed != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Report failed channels
+        env:
+          FAILED: ${{ needs.validate.outputs.failed }}
+        run: |
+          echo "::error::update.sh failed for: $FAILED (see the validate job log)"
+          exit 1

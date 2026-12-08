@@ -49,7 +49,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          env -u NIX_PATH ./update.sh
+          env -u NIX_PATH ./update.sh nightly
+          env -u NIX_PATH ./update.sh stable
           unexpected=$(git status --porcelain | sed 's/^...//' | grep -v '^sources.json$' || true)
           if [ -n "$unexpected" ]; then
             echo "unexpected files changed:" >&2
