@@ -1,5 +1,5 @@
 {
-  "nightly": "nightly-2026-12-05-6dcdf8d",
+  "nightly": "nightly-2026-12-06-c26ff89",
   "releases": {
     "nightly-2026-08-06-61bbb59": {
       "compilerCommit": "61bbb59bd8d852c35f3efdb32b44a04fc95d48ab",
@@ -2800,6 +2800,34 @@
         }
       },
       "tag": "nightly-2026-12-05-6dcdf8d"
+    },
+    "nightly-2026-12-06-c26ff89": {
+      "compilerCommit": "c26ff895f69bfb8fc197aa9009142e9e010f208c",
+      "compilerVersion": "nightly-2026-12-06-c26ff89",
+      "publishedAt": "2026-12-06T18:19:30Z",
+      "systems": {
+        "aarch64-darwin": {
+          "asset": "roc_nightly-macos_apple_silicon-2026-12-06-c26ff89.tar.gz",
+          "sha256": "sha256-eUst7qxBIHXNPKjv4k2+WtKnGunKurmyvqANHeST5jY=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-06-c26ff89/roc_nightly-macos_apple_silicon-2026-12-06-c26ff89.tar.gz"
+        },
+        "aarch64-linux": {
+          "asset": "roc_nightly-linux_arm64-2026-12-06-c26ff89.tar.gz",
+          "sha256": "sha256-fim2oFc61lj3kGn1rBZFUsClZmgmBsE2oWppFOBzyHE=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-06-c26ff89/roc_nightly-linux_arm64-2026-12-06-c26ff89.tar.gz"
+        },
+        "x86_64-darwin": {
+          "asset": "roc_nightly-macos_x86_64-2026-12-06-c26ff89.tar.gz",
+          "sha256": "sha256-iOKRpOR+Og2n+ONXz/Gs6PXuCUGcg8oB+p00dnv6bE0=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-06-c26ff89/roc_nightly-macos_x86_64-2026-12-06-c26ff89.tar.gz"
+        },
+        "x86_64-linux": {
+          "asset": "roc_nightly-linux_x86_64-2026-12-06-c26ff89.tar.gz",
+          "sha256": "sha256-iooZ2YCiAw7gj/1KfnD+QbnvECDk0KpMufqtu54ECvw=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-06-c26ff89/roc_nightly-linux_x86_64-2026-12-06-c26ff89.tar.gz"
+        }
+      },
+      "tag": "nightly-2026-12-06-c26ff89"
     },
     "nightly-2026-August-01-1c1cecc": {
       "compilerCommit": "1c1ceccf672248bcd367cf3b21f4daadc0afd318",
