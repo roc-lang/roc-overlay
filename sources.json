@@ -1,5 +1,5 @@
 {
-  "nightly": "nightly-2026-12-08-e7b92d0",
+  "nightly": "nightly-2026-12-12-a6ebb0e",
   "releases": {
     "nightly-2026-08-06-61bbb59": {
       "compilerCommit": "61bbb59bd8d852c35f3efdb32b44a04fc95d48ab",
@@ -2857,6 +2857,93 @@
         }
       },
       "tag": "nightly-2026-12-08-e7b92d0"
+    },
+    "nightly-2026-12-09-43f9ac8": {
+      "compilerCommit": "43f9ac8ad41de5e4d0deef2460573f902dabf4af",
+      "compilerVersion": "nightly-2026-12-09-43f9ac8",
+      "publishedAt": "2026-12-10T00:57:43Z",
+      "repository": "roc-lang/nightlies",
+      "systems": {
+        "aarch64-darwin": {
+          "asset": "roc_nightly-macos_apple_silicon-2026-12-09-43f9ac8.tar.gz",
+          "sha256": "sha256-jBroPm3l3VQJlGK6s1sHLQ1eU1aBeJV7I4zYkLR3Fds=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-09-43f9ac8/roc_nightly-macos_apple_silicon-2026-12-09-43f9ac8.tar.gz"
+        },
+        "aarch64-linux": {
+          "asset": "roc_nightly-linux_arm64-2026-12-09-43f9ac8.tar.gz",
+          "sha256": "sha256-gr0pLJMbY6CQ6JZ9TFTi9El3LS3txaF6cBtDKvbT3+o=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-09-43f9ac8/roc_nightly-linux_arm64-2026-12-09-43f9ac8.tar.gz"
+        },
+        "x86_64-darwin": {
+          "asset": "roc_nightly-macos_x86_64-2026-12-09-43f9ac8.tar.gz",
+          "sha256": "sha256-9u2Il3dhOTbL/Lqu60hQs8Ib6yJFLnXvxzkjIM8PfaM=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-09-43f9ac8/roc_nightly-macos_x86_64-2026-12-09-43f9ac8.tar.gz"
+        },
+        "x86_64-linux": {
+          "asset": "roc_nightly-linux_x86_64-2026-12-09-43f9ac8.tar.gz",
+          "sha256": "sha256-xIZggkvTe3xUhqgCNiwHLiwhwtev0zsq44vTqdDXWM8=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-09-43f9ac8/roc_nightly-linux_x86_64-2026-12-09-43f9ac8.tar.gz"
+        }
+      },
+      "tag": "nightly-2026-12-09-43f9ac8"
+    },
+    "nightly-2026-12-11-af5c961": {
+      "compilerCommit": "af5c961843f38accd0dad9f0d9d8b8fd13193dd7",
+      "compilerVersion": "nightly-2026-12-11-af5c961",
+      "publishedAt": "2026-12-11T03:36:19Z",
+      "repository": "roc-lang/nightlies",
+      "systems": {
+        "aarch64-darwin": {
+          "asset": "roc_nightly-macos_apple_silicon-2026-12-11-af5c961.tar.gz",
+          "sha256": "sha256-kR9CUoToecUtV6W4U0A39Eoi8BzsEBXv8q3QS423J4w=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-11-af5c961/roc_nightly-macos_apple_silicon-2026-12-11-af5c961.tar.gz"
+        },
+        "aarch64-linux": {
+          "asset": "roc_nightly-linux_arm64-2026-12-11-af5c961.tar.gz",
+          "sha256": "sha256-liNEi48sKrgNlPPjhmB980CXabnNQX1RcZ2rRYz3T6Y=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-11-af5c961/roc_nightly-linux_arm64-2026-12-11-af5c961.tar.gz"
+        },
+        "x86_64-darwin": {
+          "asset": "roc_nightly-macos_x86_64-2026-12-11-af5c961.tar.gz",
+          "sha256": "sha256-CIyMoYxNtcfGinYvU3Hkc/DF79fYDi0sdEg+qO+kjj0=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-11-af5c961/roc_nightly-macos_x86_64-2026-12-11-af5c961.tar.gz"
+        },
+        "x86_64-linux": {
+          "asset": "roc_nightly-linux_x86_64-2026-12-11-af5c961.tar.gz",
+          "sha256": "sha256-gcRpDHfP4AhoHEncDo1oE6cYP09Sj/i0G7Lp2C6UhOw=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-11-af5c961/roc_nightly-linux_x86_64-2026-12-11-af5c961.tar.gz"
+        }
+      },
+      "tag": "nightly-2026-12-11-af5c961"
+    },
+    "nightly-2026-12-12-a6ebb0e": {
+      "compilerCommit": "a6ebb0ed45370e61f82f248451e056d6908f611b",
+      "compilerVersion": "nightly-2026-12-12-a6ebb0e",
+      "publishedAt": "2026-12-12T03:08:16Z",
+      "repository": "roc-lang/nightlies",
+      "systems": {
+        "aarch64-darwin": {
+          "asset": "roc_nightly-macos_apple_silicon-2026-12-12-a6ebb0e.tar.gz",
+          "sha256": "sha256-ox8zu+roh/X4WvJFRPuaxGqNAZx9H53vFWElfSHM39g=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-12-a6ebb0e/roc_nightly-macos_apple_silicon-2026-12-12-a6ebb0e.tar.gz"
+        },
+        "aarch64-linux": {
+          "asset": "roc_nightly-linux_arm64-2026-12-12-a6ebb0e.tar.gz",
+          "sha256": "sha256-ZuqjYdO2YM2eicwTyoYtyU8Q4Kb9N781wRleXXpYnUI=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-12-a6ebb0e/roc_nightly-linux_arm64-2026-12-12-a6ebb0e.tar.gz"
+        },
+        "x86_64-darwin": {
+          "asset": "roc_nightly-macos_x86_64-2026-12-12-a6ebb0e.tar.gz",
+          "sha256": "sha256-V/bACpC/fgCzZbK8OnN6QTKQdTwyb49/4wDpQOr4eVM=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-12-a6ebb0e/roc_nightly-macos_x86_64-2026-12-12-a6ebb0e.tar.gz"
+        },
+        "x86_64-linux": {
+          "asset": "roc_nightly-linux_x86_64-2026-12-12-a6ebb0e.tar.gz",
+          "sha256": "sha256-C8gMJj0OFNMrmmO3bPIDoY1i0jRVYqInGLavlAqPwwM=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-12-a6ebb0e/roc_nightly-linux_x86_64-2026-12-12-a6ebb0e.tar.gz"
+        }
+      },
+      "tag": "nightly-2026-12-12-a6ebb0e"
     },
     "nightly-2026-August-01-1c1cecc": {
       "compilerCommit": "1c1ceccf672248bcd367cf3b21f4daadc0afd318",
