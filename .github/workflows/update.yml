@@ -71,7 +71,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Nix
-        uses: cachix/install-nix-action@bb0495a1086c46893eee56f32fd192dfe4a15bb9 # v32.0.0
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
       # update.sh runs `nix fmt` and `nix flake check` itself, so a successful
       # run here means the recorded release already built and passed the smoke
