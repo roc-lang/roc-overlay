@@ -1,5 +1,5 @@
 {
-  "nightly": "nightly-2026-12-14-4c927cf",
+  "nightly": "nightly-2026-12-15-ab2d50c",
   "releases": {
     "nightly-2026-08-06-61bbb59": {
       "compilerCommit": "61bbb59bd8d852c35f3efdb32b44a04fc95d48ab",
@@ -3002,6 +3002,35 @@
         }
       },
       "tag": "nightly-2026-12-14-4c927cf"
+    },
+    "nightly-2026-12-15-ab2d50c": {
+      "compilerCommit": "ab2d50c5bd8c71b72201c09aad398cd7002b8fad",
+      "compilerVersion": "nightly-2026-12-15-ab2d50c",
+      "publishedAt": "2026-12-15T06:58:00Z",
+      "repository": "roc-lang/nightlies",
+      "systems": {
+        "aarch64-darwin": {
+          "asset": "roc_nightly-macos_apple_silicon-2026-12-15-ab2d50c.tar.gz",
+          "sha256": "sha256-yo0aHDVUwv3AnMYLGbtBVAqLNfZBzZoCJGMLtcQ3Gv0=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-15-ab2d50c/roc_nightly-macos_apple_silicon-2026-12-15-ab2d50c.tar.gz"
+        },
+        "aarch64-linux": {
+          "asset": "roc_nightly-linux_arm64-2026-12-15-ab2d50c.tar.gz",
+          "sha256": "sha256-qjDe0M0xNgWbc0AjcnXFZkXc3HZHDNn1jas+ZGnpQUs=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-15-ab2d50c/roc_nightly-linux_arm64-2026-12-15-ab2d50c.tar.gz"
+        },
+        "x86_64-darwin": {
+          "asset": "roc_nightly-macos_x86_64-2026-12-15-ab2d50c.tar.gz",
+          "sha256": "sha256-nhL15DQTRUdyAedtHgCn+0PCxYijC6s6qTFMhy+VxB4=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-15-ab2d50c/roc_nightly-macos_x86_64-2026-12-15-ab2d50c.tar.gz"
+        },
+        "x86_64-linux": {
+          "asset": "roc_nightly-linux_x86_64-2026-12-15-ab2d50c.tar.gz",
+          "sha256": "sha256-E3Y1kfFeuN5gYM1ODLB925GsPOrQSlFCDz1CFrRrxsI=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2026-12-15-ab2d50c/roc_nightly-linux_x86_64-2026-12-15-ab2d50c.tar.gz"
+        }
+      },
+      "tag": "nightly-2026-12-15-ab2d50c"
     },
     "nightly-2026-August-01-1c1cecc": {
       "compilerCommit": "1c1ceccf672248bcd367cf3b21f4daadc0afd318",
