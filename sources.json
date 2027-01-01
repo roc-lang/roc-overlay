@@ -1,5 +1,5 @@
 {
-  "nightly": "nightly-2026-12-31-c54e76d",
+  "nightly": "nightly-2027-01-01-bbe0bc8",
   "releases": {
     "nightly-2026-08-06-61bbb59": {
       "compilerCommit": "61bbb59bd8d852c35f3efdb32b44a04fc95d48ab",
@@ -3969,6 +3969,35 @@
         }
       },
       "tag": "nightly-2026-July-31-f5556d8"
+    },
+    "nightly-2027-01-01-bbe0bc8": {
+      "compilerCommit": "bbe0bc82940cc15510e2523404a6316626877f65",
+      "compilerVersion": "nightly-2027-01-01-bbe0bc8",
+      "publishedAt": "2027-01-01T18:15:25Z",
+      "repository": "roc-lang/nightlies",
+      "systems": {
+        "aarch64-darwin": {
+          "asset": "roc_nightly-macos_apple_silicon-2027-01-01-bbe0bc8.tar.gz",
+          "sha256": "sha256-j5DnBhggfZspkFnpNAqZHyXzJAVik7J6orCtEjwBTX0=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2027-01-01-bbe0bc8/roc_nightly-macos_apple_silicon-2027-01-01-bbe0bc8.tar.gz"
+        },
+        "aarch64-linux": {
+          "asset": "roc_nightly-linux_arm64-2027-01-01-bbe0bc8.tar.gz",
+          "sha256": "sha256-cPasqu4mxXRqANctYPXeaPSOrIRQQDnKTdhYv3Sh5Es=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2027-01-01-bbe0bc8/roc_nightly-linux_arm64-2027-01-01-bbe0bc8.tar.gz"
+        },
+        "x86_64-darwin": {
+          "asset": "roc_nightly-macos_x86_64-2027-01-01-bbe0bc8.tar.gz",
+          "sha256": "sha256-ZA/UM8e4eQUDTNqCS42nzbiZMWbTIfTZxsaLYBxPhUE=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2027-01-01-bbe0bc8/roc_nightly-macos_x86_64-2027-01-01-bbe0bc8.tar.gz"
+        },
+        "x86_64-linux": {
+          "asset": "roc_nightly-linux_x86_64-2027-01-01-bbe0bc8.tar.gz",
+          "sha256": "sha256-WvXbKD5kxr4ZA4r6HR9Jt2FjZp+AeRSxDot3soOCG5I=",
+          "url": "https://github.com/roc-lang/nightlies/releases/download/nightly-2027-01-01-bbe0bc8/roc_nightly-linux_x86_64-2027-01-01-bbe0bc8.tar.gz"
+        }
+      },
+      "tag": "nightly-2027-01-01-bbe0bc8"
     },
     "roc_0_1_0": {
       "compilerCommit": "ee835686f9eae076bee7422c26e7cf8deb20aa0e",
